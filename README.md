@@ -431,7 +431,7 @@ The three combinational blocks (`crc_8`, `secded_enc`, `secded_dec`) were implem
 - **Files:** `openlane/config.json` and `openlane/src/`, which holds copies of the `rtl/` files plus the wrapper. `rtl/` is the source of truth.
 
 
-![Final layout](image.png)
+![Final layout](layout.png)
 
 ### Results
 
