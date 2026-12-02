@@ -421,8 +421,52 @@ The total is the sum of separate validation runs, not a count of unique vectors.
 - No ASIC physical implementation or timing closure has been performed.
 
 ---
+## 14. Physical implementation (RTL to GDSII)
 
-## 14. Future Work
+The three combinational blocks (`crc_8`, `secded_enc`, `secded_dec`) were implemented together as one macro with the open-source OpenLane 2 flow on the SkyWater sky130A process.
+
+- **Flow:** OpenLane 2.3.10 (Docker), sky130A PDK, WSL2 (Ubuntu)
+- **Top module:** `secded_crc_top`, a wrapper that instantiates the encoder, decoder and CRC-8 side by side with independent ports. It is not a chained CRC-then-SECDED datapath.
+- **Clocking:** none (purely combinational), so `CLOCK_PORT` is `null`
+- **Files:** `openlane/config.json` and `openlane/src/`, which holds copies of the `rtl/` files plus the wrapper. `rtl/` is the source of truth.
+
+
+![Final layout](image.png)
+
+### Results
+
+| Metric | Result |
+|---|---|
+| Standard cells | 209 |
+| Cell area | 1207.41 µm² |
+| Die area | 5408.12 µm² (~0.0054 mm²) |
+| Core area / utilization | 3258.12 µm² / 37% |
+| Lint errors / inferred latches | 0 / 0 |
+| DRC errors | 0 |
+| LVS errors | 0 |
+| Setup / hold violations | 0 (typical, slow and fast corners) |
+| Worst setup slack | 3.64 ns (tt), 1.51 ns (ss), 4.42 ns (ff) |
+| Estimated power | ~0.25 mW |
+
+Notes: slack depends on OpenLane's default I/O delay constraints and a 10 ns period. Power uses default switching activity, not real test vectors, so treat it as a rough estimate.
+
+### Reproduce
+
+```bash
+pip install openlane
+python3 -m openlane --dockerized --smoke-test
+cd openlane
+python3 -m openlane --dockerized config.json
+```
+
+Results appear in `runs/RUN_<timestamp>/`, with the layout at `final/gds/secded_crc_top.gds` and metrics in `final/metrics.csv`.
+
+### Not yet done
+- Gate-level simulation of the synthesized netlist against the existing testbench
+- Fabrication (the layout is verified, not manufactured)
+---
+
+## 15. Future Work
 
 - [ ] Direct RTL co-simulation with the Python behavioural model.
 - [ ] Comparison with parity-only and unprotected implementations.
@@ -435,7 +479,7 @@ The total is the sum of separate validation runs, not a count of unique vectors.
 
 ---
 
-## 15. Project Significance
+## 16. Project Significance
 
 This project combines error-control coding, digital logic design, exhaustive verification, fault injection, synthesis and behavioural reliability analysis.
 

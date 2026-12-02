@@ -1,0 +1,8 @@
+{
+  "DESIGN_NAME": "secded_crc_top",
+  "VERILOG_FILES": "dir::src/*.v",
+  "CLOCK_PORT": null,
+  "CLOCK_PERIOD": 10,
+  "PDK": "sky130A",
+  "FP_CORE_UTIL": 40
+}
